@@ -1,5 +1,5 @@
-const LAST_UPDATED = "October 22, 2026";
-const CONTACT_EMAIL = "[add a contact email here]";
+const LAST_UPDATED = "December 6, 2026";
+const CONTACT_EMAIL = "skrabolapp@gmail.com";
 
 export default function PrivacyPolicyPage() {
   return (

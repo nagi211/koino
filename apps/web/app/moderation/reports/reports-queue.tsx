@@ -3,13 +3,34 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { resolveReport, setPostStatus } from "@koino/core";
+import { resolveReport, setPostStatus, setProfileStatus } from "@koino/core";
 import type { ReportWithContext } from "@koino/core";
 import { createClient } from "@/lib/supabase/client";
 import { Avatar } from "../../avatar";
 import { PostCard } from "../../post-card";
 
-export function ReportsQueue({ reports }: { reports: ReportWithContext[] }) {
+function BanIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M6 6l12 12" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/** Who a given report is actually about, if anyone — a report row itself
+ * carries no profile id; it's derived from whichever branch of content it
+ * resolved to (post author, comment author, or the revealed message sender). */
+function reportedProfile(report: ReportWithContext): { id: string; username: string } | null {
+  if (report.post) return { id: report.post.author_id, username: report.post.author_username };
+  if (report.comment) return { id: report.comment.author_id, username: report.comment.author_username };
+  if (report.target_type === "message" && report.message_sender) {
+    return { id: report.message_sender.id, username: report.message_sender.username };
+  }
+  return null;
+}
+
+export function ReportsQueue({ reports, isAdmin }: { reports: ReportWithContext[]; isAdmin: boolean }) {
   const router = useRouter();
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -34,6 +55,26 @@ export function ReportsQueue({ reports }: { reports: ReportWithContext[] }) {
       const client = createClient();
       await setPostStatus(client, report.target_id, "hidden", report.reason);
       await resolveReport(client, report.id);
+      router.refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong");
+    } finally {
+      setPendingId(null);
+    }
+  }
+
+  // Suspending doesn't resolve the report on its own — a suspended account's
+  // existing content isn't touched by this, so the report stays open for a
+  // separate Dismiss/Hide decision on the content itself.
+  async function suspend(report: ReportWithContext) {
+    const target = reportedProfile(report);
+    if (!target) return;
+    const confirmed = window.confirm(`Suspend @${target.username}? They won't be able to post, comment, or message until reactivated.`);
+    if (!confirmed) return;
+    setError(null);
+    setPendingId(report.id);
+    try {
+      await setProfileStatus(createClient(), target.id, "suspended");
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong");
@@ -83,6 +124,17 @@ export function ReportsQueue({ reports }: { reports: ReportWithContext[] }) {
                     >
                       Hide post
                     </button>
+                    {isAdmin && (
+                      <button
+                        type="button"
+                        disabled={pendingId === report.id}
+                        onClick={() => suspend(report)}
+                        className="flex items-center gap-1.5 rounded-xl border border-danger px-4 py-1.5 text-sm font-medium text-danger disabled:opacity-50"
+                      >
+                        <BanIcon />
+                        Suspend author
+                      </button>
+                    )}
                   </div>
                 }
               />
@@ -99,14 +151,27 @@ export function ReportsQueue({ reports }: { reports: ReportWithContext[] }) {
                     <p className="text-sm text-foreground">{report.comment.body}</p>
                   </div>
                 </div>
-                <button
-                  type="button"
-                  disabled={pendingId === report.id}
-                  onClick={() => dismiss(report.id)}
-                  className="self-start rounded-xl border border-card-border px-4 py-1.5 text-sm text-muted hover:text-foreground disabled:opacity-50"
-                >
-                  Dismiss
-                </button>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    disabled={pendingId === report.id}
+                    onClick={() => dismiss(report.id)}
+                    className="rounded-xl border border-card-border px-4 py-1.5 text-sm text-muted hover:text-foreground disabled:opacity-50"
+                  >
+                    Dismiss
+                  </button>
+                  {isAdmin && (
+                    <button
+                      type="button"
+                      disabled={pendingId === report.id}
+                      onClick={() => suspend(report)}
+                      className="flex items-center gap-1.5 rounded-xl border border-danger px-4 py-1.5 text-sm font-medium text-danger disabled:opacity-50"
+                    >
+                      <BanIcon />
+                      Suspend author
+                    </button>
+                  )}
+                </div>
               </div>
             )}
 
@@ -119,14 +184,27 @@ export function ReportsQueue({ reports }: { reports: ReportWithContext[] }) {
                   </Link>
                 </div>
                 <p className="text-sm italic text-muted">Messages are private — the content isn&apos;t shown here, only who sent it.</p>
-                <button
-                  type="button"
-                  disabled={pendingId === report.id}
-                  onClick={() => dismiss(report.id)}
-                  className="self-start rounded-xl border border-card-border px-4 py-1.5 text-sm text-muted hover:text-foreground disabled:opacity-50"
-                >
-                  Dismiss
-                </button>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    disabled={pendingId === report.id}
+                    onClick={() => dismiss(report.id)}
+                    className="rounded-xl border border-card-border px-4 py-1.5 text-sm text-muted hover:text-foreground disabled:opacity-50"
+                  >
+                    Dismiss
+                  </button>
+                  {isAdmin && (
+                    <button
+                      type="button"
+                      disabled={pendingId === report.id}
+                      onClick={() => suspend(report)}
+                      className="flex items-center gap-1.5 rounded-xl border border-danger px-4 py-1.5 text-sm font-medium text-danger disabled:opacity-50"
+                    >
+                      <BanIcon />
+                      Suspend sender
+                    </button>
+                  )}
+                </div>
               </div>
             )}
 
