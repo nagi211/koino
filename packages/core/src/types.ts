@@ -463,6 +463,7 @@ export type Database = {
       };
       get_family_tree: { Args: { max_depth: number }; Returns: FamilyTreeEdge[] };
       check_and_record_signup_attempt: { Args: { p_ip: string; p_limit: number; p_window_minutes: number }; Returns: boolean };
+      create_daily_bot_post: { Args: { p_body: string; p_media_url: string | null; p_secret: string }; Returns: string };
     };
   };
 };
