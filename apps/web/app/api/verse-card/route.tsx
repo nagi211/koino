@@ -74,6 +74,11 @@ export async function GET(request: NextRequest) {
               borderRadius: 28,
               padding: "48px 56px",
               textAlign: "center",
+              // Without this, a long verse's panel (and the text inside it)
+              // just keeps growing to fit its longest wrapped line, which for
+              // a long enough verse overflows past the canvas's own edges on
+              // both sides instead of wrapping narrower.
+              maxWidth: WIDTH - 128,
             }}
           >
             <div style={{ display: "flex", color: "white", fontSize: 46, fontWeight: 600, lineHeight: 1.4 }}>
