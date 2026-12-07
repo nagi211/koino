@@ -36,7 +36,11 @@ export function RecentPosts({ posts }: { posts: PostWithAuthor[] }) {
       {error && <p className="text-sm text-danger">{error}</p>}
       <ul className="flex flex-col gap-4">
         {posts.map((post) => (
-          <li key={post.id}>
+          // PostCard is h-full internally, sized off whatever height its
+          // parent actually has — every other place it's used sits inside
+          // the feed's own h-full <li>; without an explicit height here a
+          // photo/video post's media silently collapsed to nothing.
+          <li key={post.id} className="h-[32rem]">
             <PostCard
               post={post}
               actions={

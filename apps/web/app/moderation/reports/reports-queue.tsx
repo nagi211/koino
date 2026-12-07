@@ -104,40 +104,47 @@ export function ReportsQueue({ reports, isAdmin }: { reports: ReportWithContext[
             </div>
 
             {report.post && (
-              <PostCard
-                post={report.post}
-                actions={
-                  <div className="flex gap-2">
-                    <button
-                      type="button"
-                      disabled={pendingId === report.id}
-                      onClick={() => dismiss(report.id)}
-                      className="rounded-xl border border-card-border px-4 py-1.5 text-sm text-muted hover:text-foreground disabled:opacity-50"
-                    >
-                      Dismiss
-                    </button>
-                    <button
-                      type="button"
-                      disabled={pendingId === report.id}
-                      onClick={() => hidePost(report)}
-                      className="rounded-xl bg-danger px-4 py-1.5 text-sm font-medium text-white disabled:opacity-50"
-                    >
-                      Hide post
-                    </button>
-                    {isAdmin && (
+              // PostCard is h-full internally, sized off whatever height its
+              // parent actually has — every other place it's used sits
+              // inside the feed's own h-full <li>; without an explicit
+              // height here a photo/video post's media silently collapsed
+              // to nothing.
+              <div className="h-[32rem]">
+                <PostCard
+                  post={report.post}
+                  actions={
+                    <div className="flex gap-2">
                       <button
                         type="button"
                         disabled={pendingId === report.id}
-                        onClick={() => suspend(report)}
-                        className="flex items-center gap-1.5 rounded-xl border border-danger px-4 py-1.5 text-sm font-medium text-danger disabled:opacity-50"
+                        onClick={() => dismiss(report.id)}
+                        className="rounded-xl border border-card-border px-4 py-1.5 text-sm text-muted hover:text-foreground disabled:opacity-50"
                       >
-                        <BanIcon />
-                        Suspend author
+                        Dismiss
                       </button>
-                    )}
-                  </div>
-                }
-              />
+                      <button
+                        type="button"
+                        disabled={pendingId === report.id}
+                        onClick={() => hidePost(report)}
+                        className="rounded-xl bg-danger px-4 py-1.5 text-sm font-medium text-white disabled:opacity-50"
+                      >
+                        Hide post
+                      </button>
+                      {isAdmin && (
+                        <button
+                          type="button"
+                          disabled={pendingId === report.id}
+                          onClick={() => suspend(report)}
+                          className="flex items-center gap-1.5 rounded-xl border border-danger px-4 py-1.5 text-sm font-medium text-danger disabled:opacity-50"
+                        >
+                          <BanIcon />
+                          Suspend author
+                        </button>
+                      )}
+                    </div>
+                  }
+                />
+              </div>
             )}
 
             {report.comment && (

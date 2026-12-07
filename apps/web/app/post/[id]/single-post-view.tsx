@@ -73,7 +73,12 @@ export function SinglePostView({
         </header>
 
         <div className="min-h-0 flex-1 overflow-y-auto">
-          <div className="mx-auto w-full max-w-2xl p-3 sm:p-8">
+          {/* PostCard is h-full internally (its media sizes off whatever
+              height its parent actually has, not its own content) — every
+              other place it's used sits inside the feed's own h-full <li>;
+              this page has no such ancestor, so without an explicit height
+              here a photo/video post's media silently collapsed to nothing. */}
+          <div className="mx-auto h-[75vh] w-full max-w-2xl p-3 sm:p-8">
             {post ? (
               <PostCard
                 post={post}
