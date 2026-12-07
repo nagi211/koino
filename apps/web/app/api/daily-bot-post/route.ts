@@ -107,13 +107,14 @@ export async function GET(request: NextRequest) {
   // afterthought. The caption carries what the image can't: a human
   // reflection and a concrete kindness prompt.
   //
-  // Root-relative (not an absolute koino-web.vercel.app URL) deliberately —
-  // next/image treats a root-relative src as local and optimizes it
-  // directly, while an absolute URL (even same-origin) needs its host
-  // allow-listed in next.config.ts's images.remotePatterns, same restriction
-  // that broke the raw picsum.photos URL before.
+  // Must be absolute, not root-relative — Next's built-in image optimizer
+  // rejects ANY local (root-relative) src that has a query string at all
+  // (confirmed: the same path with no query string works, with one doesn't),
+  // so this has to go through the external-image path instead, which does
+  // handle query strings correctly — same way *.supabase.co and
+  // picsum.photos are already allow-listed in next.config.ts.
   const cardParams = new URLSearchParams({ text: verse.text, reference: verse.reference, photo: photoUrl });
-  const cardUrl = `/api/verse-card?${cardParams.toString()}`;
+  const cardUrl = new URL(`/api/verse-card?${cardParams.toString()}`, request.nextUrl.origin).toString();
 
   const body = `${reflection}\n\n💛 Try this today: ${kindness}`;
 
