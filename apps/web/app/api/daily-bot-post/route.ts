@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
 import { fetchEsvVerse } from "@/lib/esv-verse";
+import { postPhotoToFacebookPage } from "@/lib/facebook";
 import type { Database } from "@koino/core";
 
 // Just citations — not copyrighted text — the actual wording is always
@@ -136,5 +137,10 @@ export async function GET(request: NextRequest) {
   });
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
-  return NextResponse.json({ ok: true, postId: data, reference: verse.reference });
+  // Best-effort, after the Koino post already exists — a Facebook outage or
+  // an expired token should never roll back or block the post that actually
+  // matters to Koino's own members. Same image/caption either place.
+  const facebook = await postPhotoToFacebookPage(cardUrl, body);
+
+  return NextResponse.json({ ok: true, postId: data, reference: verse.reference, facebook });
 }
