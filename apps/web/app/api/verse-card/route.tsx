@@ -27,8 +27,24 @@ const HEIGHT = 1350;
  * what lets a post's media_url stay fixed while the daily bot keeps minting
  * new URLs with new params each day (see api/daily-bot-post/route.ts).
  */
+const OPEN_QUOTE = "“"; // “
+const CLOSE_QUOTE = "”"; // ”
+
+// ESV's own text already includes a quotation mark wherever a verse is
+// direct speech (e.g. John 3:16 opens with “ but, since the quotation
+// grammatically continues past the end of that one verse, never closes with
+// one) — inconsistent per verse and sometimes only on one side. Adding our
+// own wrapper unconditionally either double-quotes the side ESV already
+// quoted, or leaves a narration verse (which has neither) with no quotes at
+// all. Only add whichever side is actually missing, so every card ends up
+// with exactly one opening and one closing mark either way.
+function quoted(text: string): string {
+  const withOpen = text.startsWith(OPEN_QUOTE) ? text : OPEN_QUOTE + text;
+  return withOpen.endsWith(CLOSE_QUOTE) ? withOpen : withOpen + CLOSE_QUOTE;
+}
+
 export async function GET(request: NextRequest) {
-  const text = request.nextUrl.searchParams.get("text") ?? "";
+  const text = quoted(request.nextUrl.searchParams.get("text") ?? "");
   const reference = request.nextUrl.searchParams.get("reference") ?? "";
   const photo = request.nextUrl.searchParams.get("photo") ?? "";
 
@@ -81,12 +97,6 @@ export async function GET(request: NextRequest) {
               maxWidth: WIDTH - 128,
             }}
           >
-            {/* No added quote marks here — the ESV text itself already
-                includes its own quotation marks wherever a verse is direct
-                speech (e.g. John 3:16, Matthew 11:28), which is most of the
-                encouraging/dialogue verses in this pool. Wrapping every verse
-                in our own quotes on top of that doubled up on exactly those
-                verses, e.g. rendering as `""For God so loved...`. */}
             <div style={{ display: "flex", color: "white", fontSize: 46, fontWeight: 600, lineHeight: 1.4 }}>{text}</div>
             <div style={{ display: "flex", color: "rgba(255,255,255,0.8)", fontSize: 28, marginTop: 24 }}>
               — {reference} (ESV)

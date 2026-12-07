@@ -24,8 +24,15 @@ export async function fetchEsvVerse(reference: string): Promise<EsvVerseResult> 
   if (!res.ok) throw new Error("ESV lookup failed");
 
   const data = (await res.json()) as { canonical?: string; passages?: string[] };
-  const text = data.passages?.[0]?.trim();
-  if (!text || !data.canonical) throw new Error(`Couldn't find "${reference}"`);
+  const rawText = data.passages?.[0]?.trim();
+  if (!rawText || !data.canonical) throw new Error(`Couldn't find "${reference}"`);
+
+  // A Psalm's own superscription (e.g. "A Psalm of David.") comes back as
+  // part of the passage text even with include-headings off — ESV's API
+  // treats it as verse content (it's part of the original Hebrew numbering),
+  // not a removable heading. It always appears as its own leading paragraph,
+  // so drop everything before the last blank-line break.
+  const text = rawText.includes("\n\n") ? rawText.split(/\n\n+/).pop()!.trim() : rawText;
 
   return { reference: data.canonical, text, translation: "esv" };
 }
