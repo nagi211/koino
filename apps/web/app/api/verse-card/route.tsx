@@ -11,6 +11,17 @@ const HEIGHT = 1350;
  * directly onto it, like any quote-image you'd see shared elsewhere —
  * not a plain photo with the verse only in the post's own caption.
  *
+ * The photo rotates daily and its brightness/busyness is unpredictable, so
+ * text readability can't depend on a soft gradient over the whole image —
+ * a bright sky or a cluttered area (branches, etc.) behind the text would
+ * wash it out. Instead the text sits on its own solid dark panel, which
+ * guarantees the same contrast against white text no matter what photo is
+ * behind it: at this panel's opacity, even a pure-white worst-case photo
+ * still blends to a background dark enough for white text to read clearly
+ * (comfortably above WCAG AA's 4.5:1 for normal text). The whole-image
+ * gradient underneath is kept subtle and purely for mood, not relied on for
+ * contrast.
+ *
  * Everything the image needs is in the query string (text/reference/photo),
  * not fetched here, so the same URL renders the same image forever — that's
  * what lets a post's media_url stay fixed while the daily bot keeps minting
@@ -40,7 +51,7 @@ export async function GET(request: NextRequest) {
             position: "absolute",
             inset: 0,
             display: "flex",
-            background: "linear-gradient(180deg, rgba(20,20,15,0.4) 0%, rgba(20,20,15,0.65) 100%)",
+            background: "linear-gradient(180deg, rgba(15,15,12,0.15) 0%, rgba(15,15,12,0.35) 100%)",
           }}
         />
         <div
@@ -51,15 +62,26 @@ export async function GET(request: NextRequest) {
             justifyContent: "center",
             alignItems: "center",
             flex: 1,
-            padding: "0 90px",
-            textAlign: "center",
+            padding: "0 64px",
           }}
         >
-          <div style={{ display: "flex", color: "white", fontSize: 52, fontWeight: 600, lineHeight: 1.35 }}>
-            &ldquo;{text}&rdquo;
-          </div>
-          <div style={{ display: "flex", color: "rgba(255,255,255,0.85)", fontSize: 30, marginTop: 28 }}>
-            — {reference} (ESV)
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              backgroundColor: "rgba(12,12,10,0.8)",
+              borderRadius: 28,
+              padding: "48px 56px",
+              textAlign: "center",
+            }}
+          >
+            <div style={{ display: "flex", color: "white", fontSize: 46, fontWeight: 600, lineHeight: 1.4 }}>
+              &ldquo;{text}&rdquo;
+            </div>
+            <div style={{ display: "flex", color: "rgba(255,255,255,0.8)", fontSize: 28, marginTop: 24 }}>
+              — {reference} (ESV)
+            </div>
           </div>
         </div>
       </div>
