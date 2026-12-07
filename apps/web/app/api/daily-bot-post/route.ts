@@ -113,7 +113,18 @@ export async function GET(request: NextRequest) {
   // so this has to go through the external-image path instead, which does
   // handle query strings correctly — same way *.supabase.co and
   // picsum.photos are already allow-listed in next.config.ts.
-  const cardParams = new URLSearchParams({ text: verse.text, reference: verse.reference, photo: photoUrl });
+  //
+  // `v` is a bare cache-buster, never read by the verse-card route itself —
+  // Next's /_next/image optimizer caches each (url, width, quality)
+  // combination independently and honors verse-card's long immutable
+  // cache-control, so a rendering change doesn't invalidate every width
+  // bucket on its own; only a change to the URL itself does. Bump this
+  // whenever verse-card's output changes, so every width Next has ever
+  // cached for a given day's exact text/reference/photo gets a fresh key
+  // instead of silently keeping whatever was cached the first time that
+  // combination was ever requested.
+  const CARD_VERSION = "2";
+  const cardParams = new URLSearchParams({ text: verse.text, reference: verse.reference, photo: photoUrl, v: CARD_VERSION });
   const cardUrl = new URL(`/api/verse-card?${cardParams.toString()}`, request.nextUrl.origin).toString();
 
   const body = `${reflection}\n\n💛 Try this today: ${kindness}`;
