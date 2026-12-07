@@ -101,11 +101,25 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: err instanceof Error ? err.message : "Verse lookup failed" }, { status: 502 });
   }
 
-  const body = `"${verse.text}"\n— ${verse.reference} (ESV)\n\n${reflection}\n\n💛 Try this today: ${kindness}`;
+  // The verse itself is rendered directly onto the photo (see
+  // api/verse-card/route.tsx) rather than only living in the caption below
+  // it — a quote card, not a plain stock photo with the verse as an
+  // afterthought. The caption carries what the image can't: a human
+  // reflection and a concrete kindness prompt.
+  //
+  // Root-relative (not an absolute koino-web.vercel.app URL) deliberately —
+  // next/image treats a root-relative src as local and optimizes it
+  // directly, while an absolute URL (even same-origin) needs its host
+  // allow-listed in next.config.ts's images.remotePatterns, same restriction
+  // that broke the raw picsum.photos URL before.
+  const cardParams = new URLSearchParams({ text: verse.text, reference: verse.reference, photo: photoUrl });
+  const cardUrl = `/api/verse-card?${cardParams.toString()}`;
+
+  const body = `${reflection}\n\n💛 Try this today: ${kindness}`;
 
   const { data, error } = await anonClient().rpc("create_daily_bot_post", {
     p_body: body,
-    p_media_url: photoUrl,
+    p_media_url: cardUrl,
     p_secret: botSecret,
   });
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
