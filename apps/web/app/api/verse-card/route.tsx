@@ -81,9 +81,13 @@ export async function GET(request: NextRequest) {
               maxWidth: WIDTH - 128,
             }}
           >
-            <div style={{ display: "flex", color: "white", fontSize: 46, fontWeight: 600, lineHeight: 1.4 }}>
-              &ldquo;{text}&rdquo;
-            </div>
+            {/* No added quote marks here — the ESV text itself already
+                includes its own quotation marks wherever a verse is direct
+                speech (e.g. John 3:16, Matthew 11:28), which is most of the
+                encouraging/dialogue verses in this pool. Wrapping every verse
+                in our own quotes on top of that doubled up on exactly those
+                verses, e.g. rendering as `""For God so loved...`. */}
+            <div style={{ display: "flex", color: "white", fontSize: 46, fontWeight: 600, lineHeight: 1.4 }}>{text}</div>
             <div style={{ display: "flex", color: "rgba(255,255,255,0.8)", fontSize: 28, marginTop: 24 }}>
               — {reference} (ESV)
             </div>
