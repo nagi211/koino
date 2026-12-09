@@ -1,7 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
 import { fetchEsvVerse } from "@/lib/esv-verse";
-import { postPhotoToFacebookPage } from "@/lib/facebook";
+import { notifySocialAutomation } from "@/lib/social-webhook";
 import type { Database } from "@koino/core";
 
 // Just citations — not copyrighted text — the actual wording is always
@@ -147,10 +147,11 @@ export async function GET(request: NextRequest) {
   });
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
-  // Best-effort, after the Koino post already exists — a Facebook outage or
-  // an expired token should never roll back or block the post that actually
-  // matters to Koino's own members. Same image/caption either place.
-  const facebook = await postPhotoToFacebookPage(cardUrl, body);
+  // Best-effort, after the Koino post already exists — the automation being
+  // down or misconfigured should never roll back or block the post that
+  // actually matters to Koino's own members. Same image/caption everywhere;
+  // Make.com (or whatever replaces it) owns fanning this out per platform.
+  const social = await notifySocialAutomation(cardUrl, body, verse.reference);
 
-  return NextResponse.json({ ok: true, postId: data, reference: verse.reference, facebook });
+  return NextResponse.json({ ok: true, postId: data, reference: verse.reference, social });
 }
