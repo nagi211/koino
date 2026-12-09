@@ -10,7 +10,12 @@ export type SocialWebhookResult = { ok: true } | { ok: false; error: string };
  * actually matters to the app's own members. The caller logs/surfaces
  * `error` without failing the overall request.
  */
-export async function notifySocialAutomation(imageUrl: string, caption: string, reference: string): Promise<SocialWebhookResult> {
+export async function notifySocialAutomation(
+  imageUrl: string,
+  caption: string,
+  reference: string,
+  hashtags: string
+): Promise<SocialWebhookResult> {
   const webhookUrl = process.env.MAKE_WEBHOOK_URL;
   if (!webhookUrl) {
     return { ok: false, error: "Social automation isn't configured (missing MAKE_WEBHOOK_URL)" };
@@ -20,7 +25,11 @@ export async function notifySocialAutomation(imageUrl: string, caption: string, 
     const res = await fetch(webhookUrl, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ imageUrl, caption, reference }),
+      // `hashtags` is a separate field, not appended into `caption` — Facebook's
+      // own algorithm doesn't use hashtags for discovery the way Instagram/TikTok
+      // do, so the Facebook module maps `caption` only; a future Instagram/TikTok
+      // module maps `caption + hashtags` instead, without any Koino-side branching.
+      body: JSON.stringify({ imageUrl, caption, reference, hashtags }),
     });
     if (!res.ok) return { ok: false, error: `Webhook returned ${res.status}` };
     return { ok: true };

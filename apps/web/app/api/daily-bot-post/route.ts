@@ -139,6 +139,10 @@ export async function GET(request: NextRequest) {
   const cardUrl = new URL(`/api/verse-card?${cardParams.toString()}`, SITE_URL).toString();
 
   const body = `${reflection}\n\n💛 Try this today: ${kindness}`;
+  // Not used in Facebook's own module mapping — kept for when an
+  // Instagram/TikTok module gets added in Make, where hashtags actually help
+  // with discovery, unlike on Facebook.
+  const hashtags = "#DailyVerse #Encouragement #BibleVerse #Koino #FaithInspired";
 
   const { data, error } = await anonClient().rpc("create_daily_bot_post", {
     p_body: body,
@@ -151,7 +155,7 @@ export async function GET(request: NextRequest) {
   // down or misconfigured should never roll back or block the post that
   // actually matters to Koino's own members. Same image/caption everywhere;
   // Make.com (or whatever replaces it) owns fanning this out per platform.
-  const social = await notifySocialAutomation(cardUrl, body, verse.reference);
+  const social = await notifySocialAutomation(cardUrl, body, verse.reference, hashtags);
 
   return NextResponse.json({ ok: true, postId: data, reference: verse.reference, social });
 }
