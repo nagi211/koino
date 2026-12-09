@@ -115,6 +115,16 @@ export async function GET(request: NextRequest) {
   // handle query strings correctly — same way *.supabase.co and
   // picsum.photos are already allow-listed in next.config.ts.
   //
+  // The domain must be the stable production one, hardcoded — NOT derived
+  // from the incoming request's own origin. A Vercel Cron-triggered request
+  // doesn't necessarily arrive on the custom/production domain; it can hit
+  // that specific deployment's own unique per-deployment URL instead (e.g.
+  // koino-<hash>-nagi211s-projects.vercel.app), which isn't allow-listed in
+  // next.config.ts and isn't guaranteed to keep responding long-term either
+  // — confirmed live: the first real (non-manual) cron firing produced a
+  // media_url on exactly that kind of URL, and the image broke everywhere.
+  const SITE_URL = "https://koino-web.vercel.app";
+  //
   // `v` is a bare cache-buster, never read by the verse-card route itself —
   // Next's /_next/image optimizer caches each (url, width, quality)
   // combination independently and honors verse-card's long immutable
@@ -126,7 +136,7 @@ export async function GET(request: NextRequest) {
   // combination was ever requested.
   const CARD_VERSION = "2";
   const cardParams = new URLSearchParams({ text: verse.text, reference: verse.reference, photo: photoUrl, v: CARD_VERSION });
-  const cardUrl = new URL(`/api/verse-card?${cardParams.toString()}`, request.nextUrl.origin).toString();
+  const cardUrl = new URL(`/api/verse-card?${cardParams.toString()}`, SITE_URL).toString();
 
   const body = `${reflection}\n\n💛 Try this today: ${kindness}`;
 
