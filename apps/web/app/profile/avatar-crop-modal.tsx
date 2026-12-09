@@ -4,7 +4,10 @@ import { useCallback, useRef, useState } from "react";
 import Cropper from "react-easy-crop";
 import type { Area } from "react-easy-crop";
 import { Modal } from "../modal";
-import { getCroppedImageBlob } from "./crop-image";
+import { getCroppedImageBlob } from "@/lib/crop-image";
+
+// Avatars only ever render at a few hundred px at most.
+const MAX_AVATAR_OUTPUT_SIZE = 512;
 
 export function AvatarCropModal({
   imageSrc,
@@ -55,7 +58,7 @@ export function AvatarCropModal({
     setSaving(true);
     try {
       const area = await waitForCropArea();
-      const blob = await getCroppedImageBlob(imageSrc, area, rotation);
+      const blob = await getCroppedImageBlob(imageSrc, area, rotation, MAX_AVATAR_OUTPUT_SIZE);
       // onSave (handleCroppedAvatar) does the real upload + profile update and
       // is itself async — awaiting it here matters: without it, "finally"
       // below fires right after onSave is merely *called*, reverting this

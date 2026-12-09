@@ -18,6 +18,7 @@ import {
 import { createClient } from "@/lib/supabase/client";
 import { Avatar } from "./avatar";
 import { Modal } from "./modal";
+import { PostPhotoCropModal } from "./post-photo-crop-modal";
 import { BACKGROUND_STYLES } from "./post-backgrounds";
 
 type PostType = "text" | "image" | "video";
@@ -126,6 +127,9 @@ export function PostComposer({
   const [taggedIds, setTaggedIds] = useState<Set<string>>(new Set());
   const [tagQuery, setTagQuery] = useState("");
   const [showTagPicker, setShowTagPicker] = useState(false);
+  // Which photo thumbnail (by index into files/previewUrls) is currently open
+  // in the crop modal, if any.
+  const [croppingIndex, setCroppingIndex] = useState<number | null>(null);
 
   // Picks up any draft left from a previous visit each time the composer
   // opens — a fixed audience/page context overrides whatever audience the
@@ -190,6 +194,7 @@ export function PostComposer({
     setTaggedIds(new Set());
     setTagQuery("");
     setShowTagPicker(false);
+    setCroppingIndex(null);
   }
 
   // Gates every close attempt (✕ button and backdrop click both route
@@ -241,6 +246,19 @@ export function PostComposer({
   function handleRemoveFile(index: number) {
     setFiles((prev) => prev.filter((_, i) => i !== index));
     setPreviewUrls((prev) => prev.filter((_, i) => i !== index));
+  }
+
+  // Replaces the file (and its preview) at croppingIndex in place — the crop
+  // happens entirely client-side before upload, so this never touches the
+  // network; the cropped version is just what ends up uploaded on submit.
+  async function handleCropSave(blob: Blob) {
+    if (croppingIndex === null) return;
+    const index = croppingIndex;
+    const original = files[index];
+    const cropped = new File([blob], original.name.replace(/\.\w+$/, "") + "-cropped.png", { type: "image/png" });
+    setFiles((prev) => prev.map((f, i) => (i === index ? cropped : f)));
+    setPreviewUrls((prev) => prev.map((url, i) => (i === index ? URL.createObjectURL(cropped) : url)));
+    setCroppingIndex(null);
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -306,6 +324,7 @@ export function PostComposer({
   }
 
   return (
+    <>
     <Modal open={open} onClose={handleClose} confirmClose={guardClose}>
       <h2 className="mb-4 text-lg font-semibold text-foreground">New post</h2>
       {done ? (
@@ -468,6 +487,14 @@ export function PostComposer({
                       <img src={url} alt="" className="h-24 w-24 rounded-xl object-cover" />
                       <button
                         type="button"
+                        onClick={() => setCroppingIndex(i)}
+                        aria-label="Crop photo"
+                        className="absolute -left-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-black/70 text-xs text-white"
+                      >
+                        ✂
+                      </button>
+                      <button
+                        type="button"
                         onClick={() => handleRemoveFile(i)}
                         aria-label="Remove photo"
                         className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-black/70 text-xs text-white"
@@ -585,5 +612,13 @@ export function PostComposer({
         </form>
       )}
     </Modal>
+    {croppingIndex !== null && previewUrls[croppingIndex] && (
+      <PostPhotoCropModal
+        imageSrc={previewUrls[croppingIndex]}
+        onCancel={() => setCroppingIndex(null)}
+        onSave={handleCropSave}
+      />
+    )}
+    </>
   );
 }

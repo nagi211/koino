@@ -27,13 +27,17 @@ function rotatedSize(width: number, height: number, rotation: number) {
 // comfortably over the avatars bucket's size limit, which is what "Saving…
 // then silently reverts to Use photo" on Android turned out to be (the
 // upload's actual 400 was invisible until the error-propagation fix
-// alongside this one). Avatars only ever render at a few hundred px at
-// most, so downscaling the crop output to MAX_AVATAR_OUTPUT_SIZE fixes the
-// size problem at the source regardless of how large the original photo was.
-const MAX_AVATAR_OUTPUT_SIZE = 512;
-
-/** Renders the rotated + cropped region to a canvas and returns it as a PNG blob, downscaled to at most MAX_AVATAR_OUTPUT_SIZE per side. */
-export async function getCroppedImageBlob(imageSrc: string, pixelCrop: PixelCrop, rotation = 0): Promise<Blob> {
+// alongside this one). Downscaling the crop output to a sane cap fixes the
+// size problem at the source regardless of how large the original photo
+// was — the caller picks the cap to fit what it's actually for (a small
+// avatar vs. a full feed photo need very different limits).
+/** Renders the rotated + cropped region to a canvas and returns it as a PNG blob, downscaled to at most maxOutputSize per side. */
+export async function getCroppedImageBlob(
+  imageSrc: string,
+  pixelCrop: PixelCrop,
+  rotation = 0,
+  maxOutputSize = 512
+): Promise<Blob> {
   const image = await createImage(imageSrc);
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d");
@@ -54,7 +58,7 @@ export async function getCroppedImageBlob(imageSrc: string, pixelCrop: PixelCrop
   canvas.height = pixelCrop.height;
   ctx.putImageData(data, 0, 0);
 
-  const scale = Math.min(1, MAX_AVATAR_OUTPUT_SIZE / Math.max(pixelCrop.width, pixelCrop.height));
+  const scale = Math.min(1, maxOutputSize / Math.max(pixelCrop.width, pixelCrop.height));
   let outputCanvas = canvas;
   if (scale < 1) {
     outputCanvas = document.createElement("canvas");
