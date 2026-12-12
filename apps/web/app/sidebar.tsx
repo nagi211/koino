@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { signOut } from "@koino/core";
@@ -173,7 +174,10 @@ export function Sidebar({
   return (
     <aside className="hidden w-56 shrink-0 flex-col gap-1 border-r border-card-border bg-background p-4 md:flex">
       <div className="mb-6 flex items-center justify-between px-3">
-        <span className="text-xl font-bold text-foreground">Koino</span>
+        <div className="flex items-center gap-2">
+          <Image src="/koino-logo.png" alt="" width={28} height={28} className="rounded-lg" />
+          <span className="text-xl font-bold text-foreground">Koino</span>
+        </div>
         {profile && <NotificationBell profile={profile} initialUnreadCount={unreadNotificationCount} align="left" />}
       </div>
 

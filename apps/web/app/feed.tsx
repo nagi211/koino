@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import type { FriendshipStatus, PostMedia, PostTagWithProfile, PostWithAuthor, Profile } from "@koino/core";
 import { AccountMenu } from "./account-menu";
 import { AuthModal } from "./auth-modal";
@@ -82,7 +83,10 @@ export function Feed({
   return (
     <div className="flex min-w-0 flex-1 flex-col">
       <header className="flex shrink-0 items-center justify-between bg-background px-6 py-4">
-        <h1 className="text-2xl font-bold text-foreground md:hidden">Koino</h1>
+        <h1 className="flex items-center gap-2 text-2xl font-bold text-foreground md:hidden">
+          <Image src="/koino-logo.png" alt="" width={30} height={30} className="rounded-lg" />
+          Koino
+        </h1>
         <div className="hidden md:block" />
         {profile ? (
           <div className="flex items-center gap-3">
