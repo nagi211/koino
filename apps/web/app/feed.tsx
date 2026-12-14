@@ -84,7 +84,10 @@ export function Feed({
     <div className="flex min-w-0 flex-1 flex-col">
       <header className="flex shrink-0 items-center justify-between bg-background px-6 py-4">
         <h1 className="flex items-center gap-2 text-2xl font-bold text-foreground md:hidden">
-          <Image src="/koino-logo.png" alt="" width={30} height={30} className="rounded-lg" />
+          {/* Trimmed transparent PNG is naturally portrait (not square) — fixed
+              equal width/height would stretch it, so only height is fixed and
+              width follows via style to preserve its real aspect ratio. */}
+          <Image src="/koino-logo.png" alt="" width={23} height={30} style={{ width: "auto", height: 30 }} />
           Koino
         </h1>
         <div className="hidden md:block" />

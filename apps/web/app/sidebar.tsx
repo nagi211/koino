@@ -175,7 +175,10 @@ export function Sidebar({
     <aside className="hidden w-56 shrink-0 flex-col gap-1 border-r border-card-border bg-background p-4 md:flex">
       <div className="mb-6 flex items-center justify-between px-3">
         <div className="flex items-center gap-2">
-          <Image src="/koino-logo.png" alt="" width={28} height={28} className="rounded-lg" />
+          {/* Trimmed transparent PNG is naturally portrait (not square) — fixed
+              equal width/height would stretch it, so only height is fixed and
+              width follows via style to preserve its real aspect ratio. */}
+          <Image src="/koino-logo.png" alt="" width={22} height={28} style={{ width: "auto", height: 28 }} />
           <span className="text-xl font-bold text-foreground">Koino</span>
         </div>
         {profile && <NotificationBell profile={profile} initialUnreadCount={unreadNotificationCount} align="left" />}
