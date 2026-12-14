@@ -87,7 +87,7 @@ export function Feed({
           {/* Trimmed transparent PNG is naturally portrait (not square) — fixed
               equal width/height would stretch it, so only height is fixed and
               width follows via style to preserve its real aspect ratio. */}
-          <Image src="/koino-logo.png" alt="" width={23} height={30} style={{ width: "auto", height: 30 }} />
+          <Image src="/koino-logo.png" alt="" width={27} height={30} style={{ width: "auto", height: 30 }} />
           Koino
         </h1>
         <div className="hidden md:block" />

@@ -178,7 +178,7 @@ export function Sidebar({
           {/* Trimmed transparent PNG is naturally portrait (not square) — fixed
               equal width/height would stretch it, so only height is fixed and
               width follows via style to preserve its real aspect ratio. */}
-          <Image src="/koino-logo.png" alt="" width={22} height={28} style={{ width: "auto", height: 28 }} />
+          <Image src="/koino-logo.png" alt="" width={26} height={28} style={{ width: "auto", height: 28 }} />
           <span className="text-xl font-bold text-foreground">Koino</span>
         </div>
         {profile && <NotificationBell profile={profile} initialUnreadCount={unreadNotificationCount} align="left" />}
